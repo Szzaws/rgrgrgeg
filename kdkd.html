@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>إدارة الطلاب</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f5f5f5;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #004d33;
+      color: white;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      font-size: 22px;
+      margin: 0;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    nav a:hover {
+      text-decoration: underline;
+      color: #cceedd;
+    }
+    main {
+      padding: 30px;
+      max-width: 1200px;
+      margin: auto;
+    }
+    h2 {
+      text-align: center;
+      color: #004d33;
+      margin-bottom: 10px;
+    }
+    #studentCount {
+      text-align: center;
+      font-size: 16px;
+      color: #444;
+      margin-bottom: 20px;
+    }
+    #recentStudents {
+      background-color: #eef7f1;
+      border: 1px solid #ccc;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      font-size: 15px;
+      color: #333;
+    }
+    #searchInput {
+      width: 100%;
+      max-width: 400px;
+      padding: 10px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin: 0 auto 20px auto;
+      display: block;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+      word-wrap: break-word;
+    }
+    th {
+      background-color: #004d33;
+      color: white;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 6px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      padding: 6px 10px;
+      background-color: #004d33;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background-color: #003322;
+    }
+    .center {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    #alertBox {
+      display: none;
+      background-color: #e6f4ea;
+      border: 1px solid #004d33;
+      color: #004d33;
+      padding: 12px 20px;
+      margin: 20px auto;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 15px;
+      position: relative;
+      text-align: center;
+      max-width: 600px;
+    }
+    #alertBox span.close {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      nav {
+        margin-top: 10px;
+        flex-direction: column;
+        gap: 10px;
+      }
+      table {
+        font-size: 13px;
+      }
+      th, td {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📘 إدارة الطلاب</h1>
+    <nav>
+      <a href="kdkd.html">📋 عرض الطلاب</a>
+      <a href="index.html">➕ إضافة طالب</a>
+    </nav>
+    <div>
+      <span id="clock">🕒 ...</span> | 🌡️ عسير: 26°
+    </div>
+  </header>
+
+  <div id="alertBox">
+    <span id="alertMessage">✔️ تم التعديل بنجاح</span>
+    <span class="close" onclick="hideAlert()">❌</span>
+  </div>
+
+  <main>
+    <h2>آخر الطلاب المضافين</h2>
+    <div id="recentStudents">جاري التحميل...</div>
+
+    <h2>قائمة الطلاب</h2>
+    <div id="studentCount">(0 طالب)</div>
+
+    <input type="text" id="searchInput" placeholder="🔍 ابحث عن طالب..." oninput="filterStudents()">
+
+    <div class="center">
+      <button onclick="deleteAll()">🗑️ حذف جميع الطلاب</button>
+    </div>
+
+    <table id="studentsTable">
+      <thead>
+        <tr>
+          <th>الرمز</th>
+          <th>الاسم</th>
+          <th>جوال الطالب</th>
+          <th>جوال ولي الأمر</th>
+          <th>الهوية</th>
+          <th>سنوات الدراسة</th>
+          <th>الفصل</th>
+          <th>العمر</th>
+          <th>✏️ تعديل</th>
+          <th>🗑️ حذف</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+
+  <script>
+    const url = "https://script.google.com/macros/s/AKfycbzCi0sMdR1xVDH-Vv3llRB_rw1WYFlbE45XzO7K1Nz6BsKiRMNuo_OCWwOc96DqnRStNw/exec"; // استبدله بالرابط الفعلي
+
+    function updateClock() {
+      const now = new Date();
+      const options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+      document.getElementById("clock").innerText = "🕒 " + now.toLocaleTimeString('ar-SA', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function showAlert(message) {
+      const alertBox = document.getElementById("alertBox");
+      const alertMessage = document.getElementById("alertMessage");
+      alertMessage.innerText = message;
+      alertBox.style.display = "block";
+      setTimeout(() => {
+        alertBox.style.display = "none";
+      }, 3000);
+    }
+
+    function hideAlert() {
+      document.getElementById("alertBox").style.display = "none";
+    }
+
+    function filterStudents() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const rows = document.querySelectorAll("#studentsTable tbody tr");
+      rows.forEach(row => {
+        const name = row.children[1].querySelector("input").value.toLowerCase();
+        const id = row.children[4].querySelector("input").value.toLowerCase();
+        const classLevel = row.children[6].querySelector("input").value.toLowerCase();
+        const match = name.includes(query) || id.includes(query) || classLevel.includes(query);
+        row.style.display = match ? "" : "none";
+      });
+    }
+
+    function loadStudents() {
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.querySelector("#studentsTable tbody");
+          tbody.innerHTML = "";
+          document.getElementById("studentCount").innerText = `(${data.length - 1} طالب)`;
+
+          const recentDiv = document.getElementById("recentStudents");
+          const recent = data.slice(-3).reverse();
+          let html = "<ul style='padding-right:20px;'>";
+          recent.forEach(row => {
+            html += `<li>👤 ${row[1]} - ${row[6]} - عمر ${row[7]} سنة</li>`;
+          });
+          html += "</ul>";
+          recentDiv.innerHTML = html;
+
+
+          recent.forEach(row => {
+            html += `<li>👤 ${row[1]} - ${row[6]} - عمر ${row[7]} سنة</li>`;
+          });
+          html += "</ul>";
+          recentDiv.innerHTML = html;
+
+          data.forEach((row, index) => {
+            if (index === 0) return;
+            const tr = document.createElement("tr");
+            row.forEach((cell, i) => {
+              const td = document.createElement("td");
+              const input = document.createElement("input");
+              input.value = cell;
+              input.setAttribute("data-col", i);
+              td.appendChild(input);
+              tr.appendChild(td);
+            });
+
+            const updateBtn = document.createElement("button");
+            updateBtn.innerText = "✏️";
+            updateBtn.onclick = () => updateStudent(index + 1, tr);
+            tr.appendChild(document.createElement("td")).appendChild(updateBtn);
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.innerText = "🗑️";
+            deleteBtn.onclick = () => deleteStudent(index + 1);
+            tr.appendChild(document.createElement("td")).appendChild(deleteBtn);
+
+            tbody.appendChild(tr);
+          });
+        });
+    }
+
+    function updateStudent(rowIndex, tr) {
+      const inputs = tr.querySelectorAll("input");
+      const data = {
+        action: "update",
+        rowIndex,
+        code: inputs[0].value,
+        name: inputs[1].value,
+        studentPhone: inputs[2].value,
+        parentPhone: inputs[3].value,
+        nationalID: inputs[4].value,
+        yearsStudied: inputs[5].value,
+        classLevel: inputs[6].value,
+        age: inputs[7].value
+      };
+      fetch(url, {
+        method: "POST",
+        body: new URLSearchParams(data)
+      }).then(() => {
+        showAlert("✔️ تم تحديث بيانات الطالب بنجاح");
+        loadStudents();
+      });
+    }
+
+    function deleteStudent(rowIndex) {
+      fetch(url, {
+        method: "POST",
+        body: new URLSearchParams({ action: "deleteOne", rowIndex })
+      }).then(() => {
+        showAlert("🗑️ تم حذف الطالب بنجاح");
+        loadStudents();
+      });
+    }
+
+    function deleteAll() {
+      if (confirm("هل أنت متأكد من حذف جميع الطلاب؟")) {
+        fetch(url, {
+          method: "POST",
+          body: new URLSearchParams({ action: "deleteAll" })
+        }).then(() => {
+          showAlert("🧹 تم حذف جميع الطلاب");
+          loadStudents();
+        });
+      }
+    }
+
+    loadStudents();
+  </script>
+</body>
+</html>
